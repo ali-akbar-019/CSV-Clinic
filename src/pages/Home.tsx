@@ -1,19 +1,70 @@
+import { useRef, useState, type DragEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
+import { ImportDialog } from "../components/ImportDialog";
+import { useWorkspace } from "../state/workspace";
+import type { Table } from "../engine/types";
 import styles from "./Home.module.css";
 
+const ACCEPTED = /\.(csv|tsv|txt)$/i;
+
 export function Home() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { openDataset, notify } = useWorkspace();
+  const navigate = useNavigate();
+
+  const choose = (f: File | undefined) => {
+    if (!f) return;
+    if (!ACCEPTED.test(f.name)) {
+      setError(`${f.name} is not supported. Choose a .csv, .tsv or .txt file.`);
+      return;
+    }
+    setError(null);
+    setFile(f);
+  };
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    choose(e.dataTransfer.files[0]);
+  };
+
+  const onImported = (table: Table) => {
+    if (!file) return;
+    openDataset(file.name, table);
+    notify(`Imported ${table.rows.length.toLocaleString()} rows, ${table.columns.length} columns.`);
+    setFile(null);
+    navigate("/workspace");
+  };
+
   return (
     <PageShell
       title="Home"
       subtitle="Open a CSV file to inspect and clean it. Your data stays on this computer."
     >
       <div className={styles.grid}>
-        <div className={styles.drop}>
+        <div
+          className={`${styles.drop} ${dragging ? styles.dragging : ""}`}
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+        >
           <h2>Import a CSV file</h2>
           <p>Drag a file here or choose one from your computer. The original file is never changed.</p>
-          <button type="button" className="btn primary" disabled title="File import arrives in the next build step">
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv"
+            hidden
+            onChange={(e) => { choose(e.target.files?.[0]); e.target.value = ""; }}
+          />
+          <button type="button" className="btn primary" onClick={() => inputRef.current?.click()}>
             Choose CSV file
           </button>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
         </div>
         <div className={styles.side}>
           <h2>Recent datasets</h2>
@@ -31,6 +82,7 @@ export function Home() {
           Open demo
         </button>
       </div>
+      {file && <ImportDialog file={file} onClose={() => setFile(null)} onImported={onImported} />}
     </PageShell>
   );
 }

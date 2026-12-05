@@ -1,6 +1,6 @@
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { Sidebar } from "./components/Sidebar";
-import { WorkspaceProvider } from "./state/workspace";
+import { WorkspaceProvider, useWorkspace } from "./state/workspace";
 import { Home } from "./pages/Home";
 import { Workspace } from "./pages/Workspace";
 import { DataProfile } from "./pages/DataProfile";
@@ -8,6 +8,11 @@ import { CleaningStudio } from "./pages/CleaningStudio";
 import { History } from "./pages/History";
 import { Export } from "./pages/Export";
 import styles from "./App.module.css";
+
+function Toast() {
+  const { toast } = useWorkspace();
+  return toast ? <div className={styles.toast} role="status">{toast}</div> : null;
+}
 
 export default function App() {
   return (
@@ -26,6 +31,7 @@ export default function App() {
               <Route path="*" element={<Home />} />
             </Routes>
           </main>
+          <Toast />
         </div>
       </HashRouter>
     </WorkspaceProvider>

@@ -19,3 +19,5 @@
 }
 .demo p { margin-top: var(--s1); }
 @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+.dragging { border-color: var(--accent); background: var(--surface-2); }
+.error { color: var(--error); }

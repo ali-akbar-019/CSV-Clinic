@@ -1,2 +1,10 @@
 .app { display: flex; height: 100%; }
 .main { flex: 1; min-width: 0; overflow: auto; }
+.toast {
+  position: fixed; right: var(--s6); bottom: var(--s6);
+  padding: var(--s3) var(--s4);
+  background: var(--text); color: var(--bg);
+  border-radius: var(--r-sm);
+  border-left: 4px solid var(--success);
+  max-width: 360px;
+}

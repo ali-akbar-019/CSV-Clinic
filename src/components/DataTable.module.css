@@ -1,0 +1,20 @@
+.scroll { height: 100%; overflow: auto; font-family: var(--font-data); font-size: var(--fs-label); }
+.head { position: sticky; top: 0; z-index: 1; display: flex; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.row { position: absolute; left: 0; display: flex; border-bottom: 1px solid var(--border); }
+.row:hover { background: var(--bg); }
+.cell {
+  flex: none; display: flex; align-items: center;
+  padding: 0 var(--s3);
+  overflow: hidden; white-space: pre; text-overflow: ellipsis;
+  border-right: 1px solid var(--border);
+}
+.idx { color: var(--text-2); justify-content: flex-end; position: sticky; left: 0; background: inherit; z-index: 1; }
+.head .idx { background: var(--surface-2); }
+.row .idx { background: var(--surface); }
+.sortBtn {
+  display: flex; align-items: center; gap: var(--s1); width: 100%;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 500; color: var(--text); text-align: left;
+}
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { font-family: var(--font-ui); font-style: italic; color: var(--text-2); }
