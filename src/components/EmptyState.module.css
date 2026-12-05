@@ -1,0 +1,9 @@
+.box {
+  max-width: 440px;
+  padding: var(--s6);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.box p { color: var(--text-2); margin-top: var(--s2); }
+.action { margin-top: var(--s4); }

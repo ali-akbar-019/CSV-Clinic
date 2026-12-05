@@ -1,0 +1,4 @@
+.page { padding: var(--s8) var(--s10); max-width: 1200px; }
+.header p { color: var(--text-2); margin-top: var(--s1); max-width: 64ch; }
+.body { margin-top: var(--s6); }
+@media (max-width: 800px) { .page { padding: var(--s5); } }
