@@ -1,0 +1,5 @@
+.fig { margin: 0; }
+.bars { display: flex; align-items: flex-end; gap: 2px; height: 96px; border-bottom: 1px solid var(--border); }
+.slot { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.bar { width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; }
+.axis { display: flex; justify-content: space-between; margin-top: var(--s1); font-family: var(--font-data); font-size: var(--fs-helper); color: var(--text-2); }
