@@ -1,0 +1,21 @@
+.panel, .message { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6); min-width: 0; }
+.message { align-items: flex-start; }
+.message p, .muted { color: var(--text-2); }
+.summary { font-weight: 500; margin-top: var(--s1); }
+.error { color: var(--error); }
+.warn { display: flex; gap: var(--s2); align-items: flex-start; margin: 0; padding: var(--s2) var(--s3); border: 1px solid var(--warning); border-left-width: 4px; border-radius: var(--r-sm); background: #fbf5ec; }
+.warn svg { flex: none; margin-top: 2px; color: var(--warning); }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-sm); }
+.table { border-collapse: collapse; width: 100%; font-family: var(--font-data); font-size: var(--fs-label); }
+.table caption { text-align: left; padding: var(--s2) var(--s3); font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-body); }
+.table th, .table td { padding: var(--s1) var(--s3); border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.table thead th { position: sticky; top: 0; background: var(--surface-2); font-weight: 500; }
+.table tbody th { color: var(--text-2); font-weight: 400; }
+.before { background: #fbf1ef; }
+.after { background: #eef3ef; }
+.keepSpace { white-space: pre; }
+.empty { font-family: var(--font-ui); font-style: italic; color: var(--text-2); }
+.list { margin: var(--s2) 0 0; padding-left: var(--s5); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.pair .scroll { min-width: 0; }
+@media (max-width: 1300px) { .pair { grid-template-columns: 1fr; } }

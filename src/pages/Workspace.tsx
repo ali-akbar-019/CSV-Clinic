@@ -3,17 +3,9 @@ import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { DataTable, type SortState } from "../components/DataTable";
 import { EmptyState } from "../components/EmptyState";
-import { isNumeric } from "../engine/detect";
+import { compareValues as compare } from "../engine/compare";
 import { useWorkspace } from "../state/workspace";
 import styles from "./Workspace.module.css";
-
-function compare(a: string, b: string): number {
-  if (a === "" && b === "") return 0;
-  if (a === "") return 1;
-  if (b === "") return -1;
-  if (isNumeric(a) && isNumeric(b)) return Number(a) - Number(b);
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
-}
 
 export function Workspace() {
   const { dataset } = useWorkspace();

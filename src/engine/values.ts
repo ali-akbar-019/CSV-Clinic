@@ -67,15 +67,20 @@ export function parseDateValue(raw: string, slashOrder: SlashOrder = "mdy"): Par
   return null;
 }
 
-/** Looks for a slash date that can only be day first or month first. Defaults to month first. */
-export function inferSlashOrder(values: Iterable<string>): SlashOrder {
+/** Looks for a slash date that can only be day first or month first. Null when nothing settles it. */
+export function detectSlashOrder(values: Iterable<string>): SlashOrder | null {
   for (const raw of values) {
     const m = raw.trim().match(/^(\d{1,2})\/(\d{1,2})\/\d{4}$/);
     if (!m) continue;
     if (+m[1] > 12 && +m[2] <= 12) return "dmy";
     if (+m[2] > 12 && +m[1] <= 12) return "mdy";
   }
-  return "mdy";
+  return null;
+}
+
+/** Same as detectSlashOrder but defaults to month first. */
+export function inferSlashOrder(values: Iterable<string>): SlashOrder {
+  return detectSlashOrder(values) ?? "mdy";
 }
 
 export function classifyValue(raw: string): ValueClass {

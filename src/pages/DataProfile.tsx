@@ -71,6 +71,7 @@ function Detail({ c, rows }: { c: ColumnProfile; rows: number }) {
     <div className={styles.detail}>
       <h2 className={styles.colName}>{c.name}</h2>
       <p className={styles.muted}>{TYPE_LABEL[c.type]}, {n(c.nonEmpty)} filled cells</p>
+      <div><Link className="btn" to={`/studio?column=${c.index}`}>Find issues in this column</Link></div>
 
       {c.type === "empty" ? (
         <p className={styles.note}>Every cell in this column is empty. You can remove it in Cleaning Studio.</p>
