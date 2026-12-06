@@ -153,6 +153,7 @@ export function Export() {
         <p className={styles.muted}>
           Cleaned data: {n(current.rows.length)} rows, {n(current.columns.length)} columns, {pointer} {pointer === 1 ? "step" : "steps"} applied.
           Your original file is never changed.
+          {dataset.isDemo && " These exports contain fictional demo data."}
         </p>
       </div>
 

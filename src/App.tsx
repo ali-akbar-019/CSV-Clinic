@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
+import { DemoBanner } from "./components/DemoBanner";
 import { Sidebar } from "./components/Sidebar";
 import { WorkspaceProvider, useWorkspace } from "./state/workspace";
 import { Home } from "./pages/Home";
@@ -55,6 +56,8 @@ export default function App() {
         <div className={styles.app}>
           <Sidebar />
           <main className={styles.main}>
+            <DemoBanner />
+            <div className={styles.content}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/workspace" element={<Workspace />} />
@@ -64,6 +67,7 @@ export default function App() {
               <Route path="/export" element={<Export />} />
               <Route path="*" element={<Home />} />
             </Routes>
+            </div>
           </main>
           <Toast />
           <Shortcuts />

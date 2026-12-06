@@ -1,0 +1,9 @@
+.banner {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+  padding: var(--s2) var(--s6);
+  background: #fbf5ec;
+  border-bottom: 1px solid var(--warning);
+}
+.banner p { margin: 0; font-size: var(--fs-label); }
+.actions { display: flex; gap: var(--s2); }

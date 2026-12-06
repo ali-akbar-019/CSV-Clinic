@@ -1,0 +1,158 @@
+customer_id,name,email,city,signup_date,age,monthly_spend
+C1001,Hamza Khan,hamza.khan@example.org,PESHAWAR,2023-03-24,21,4959.48
+C1002,Kamran Chaudhry,kamran.chaudhry@example.com,islamabad,28/03/2024,52,"$2,694.46"
+C1003,Zain Butt,zain.butt@example.org, Peshawar,26 Jun 2022,68,2157.42
+C1004,Zain Chaudhry,,Islamabad,"May 1, 2024",34,444.07
+C1005, Faisal Qureshi,faisal.qureshi@example.org,Multan,2024-04-11,23,"$4,447.11"
+C1006,Danish Khan ,danish.khan@example.com,lahore,2023-07-24,22,2134.30
+C1007,Rida Qureshi,rida.qureshi@example.org,Lahore ,25/09/2022,56,1427.22
+C1008,Sara Butt,sara.butt@,Peshawar,26 Mar 2023,22,"$2,304.16"
+C1009,Sana Qureshi,sana.qureshi@example.org,Karachi,"Jun 11, 2022",29,322.10
+C1010,Laiba Khan,laiba.khan@example.com,Multan,2022-07-21,,771.04
+C1011,Danish Mirza,danish.mirza@example.org,LAHORE,2024-04-22,60,$567.71
+C1012,Talha Siddiqui,talha.siddiqui@example.com,Rawalpindi,21/12/2022,48,3310.33
+C1013,Ayesha Ahmed,ayesha.ahmed@example.org,Peshawar,20 Sep 2022,44,3656.60
+C1014,Omar Qureshi,omar.qureshi@example.com,Multan,"Jun 20, 2024",50,"$1,653.79"
+C1015,Laiba Butt,laiba.butt@example.org,Peshawar,2024-02-28,27,3526.02
+C1016, Sana Javed,,Islamabad,2024-02-23,50,368.13
+C1017,Omar Qureshi,omar.qureshi@example.org,Lahore,06/10/2023,39,"$3,146.92"
+C1018,Ayesha Malik,ayesha.malik@example.com,Rawalpindi,12 Feb 2022,68,3491.24
+C1019,Omar Mirza ,omar.mirza@example.org,rawalpindi,"Oct 26, 2022",62,753.27
+C1020,Danish Sheikh,danish.sheikh@example.com, Multan,2022-08-24,25,"$3,236.22"
+C1021,Rida Khan,rida.khan@example.org,PESHAWAR,2024-05-23,23,2553.15
+C1022,Laiba Siddiqui,laiba.siddiqui@example.com,KARACHI,11/09/2023,65,4956.23
+C1023,Hamza Raza,hamza.raza@example.org,Islamabad,10 Nov 2023,47,$700.16
+C1024,Sana Javed,sana.javed24@example.com,Lahore,"May 9, 2023",55,4566.50
+C1025,Zain Chaudhry,zain.chaudhry@example.org,LAHORE,2022-10-09,68,937.34
+C1026,Laiba Sheikh,laiba.sheikh@example.com,Rawalpindi,2023-10-28,63,"$3,668.25"
+C1027, Usman Qureshi,usman.qureshi.example.com,Rawalpindi,24/10/2022,20,3070.42
+C1028,Noor Khan,,Multan,5 Mar 2024,27,1880.04
+C1029,Laiba Raza,laiba.raza@example.org,Islamabad,"Mar 7, 2023",18,"$2,851.43"
+C1030,Hina Butt,hina.butt@example.com,Karachi,2024-05-27,47,3639.89
+C1031,Laiba Khan,laiba.khan@example.org,Lahore,2023-07-20,46,1666.57
+C1032,Maria Sheikh ,maria.sheikh@example.com,Islamabad,01/11/2022,55,"$1,306.10"
+C1033,Zain Chaudhry,zain.chaudhry33@example.org,Islamabad,3 Apr 2024,,1410.28
+C1034,Faisal Chaudhry,faisal.chaudhry@example.com,Peshawar,"Mar 8, 2024",23,943.48
+C1035,Laiba Malik,laiba.malik@example.org,Lahore,2023-04-08,21,$606.59
+C1036,Mehwish Butt,mehwish.butt@example.com,multan ,2022-01-26,42,1242.73
+C1037,Sara Chaudhry,sara.chaudhry@example.org, KARACHI,13/10/2022,54,1642.84
+C1038, Noor Mirza,noor.mirza@example.com,PESHAWAR,7 Jun 2024,45,$208.27
+C1039,Mehwish Javed,mehwish.javed@example.org,Karachi,"Jun 1, 2023",25,377.00
+C1040,Faisal Javed,,Rawalpindi,2024-05-14,69,3564.72
+C1041,Danish Mirza,danish.mirza41@example.org,RAWALPINDI,2022-04-10,58,"$4,831.35"
+C1042,Usman Butt,usman.butt@example.com,Multan,19/01/2022,26,3546.69
+C1043,Kamran Sheikh,kamran.sheikh@example.org,rawalpindi,28 May 2023,24,4675.73
+C1044,Sara Chaudhry,sara.chaudhry@example.com,Islamabad,"Jun 3, 2024",48,"$1,331.49"
+C1045,Omar Hussain ,omar.hussain@example.org,Karachi,2023-03-12,37,3749.58
+C1046,Sana Sheikh,sana.sheikh@@example.com,peshawar,2024-05-24,55,4914.75
+C1047,Zain Chaudhry,zain.chaudhry47@example.org,Lahore,04/06/2022,35,$243.33
+C1048,Zain Qureshi,zain.qureshi@example.com,Lahore,24 Apr 2023,66,2473.55
+C1049, Hamza Ahmed,hamza.ahmed@example.org,Islamabad,"Dec 1, 2023",28,2531.07
+C1050,Omar Qureshi,omar.qureshi50@example.com,Rawalpindi,2023-04-06,34,$724.24
+C1051,Laiba Hussain,laiba.hussain@example.org,Karachi,2023-12-27,64,439.07
+C1052,Omar Qureshi,,Peshawar,11/09/2023,61,1975.10
+C1053,Bilal Javed,bilal.javed@example.org,Islamabad,28 Apr 2022,24,"$3,298.09"
+C1054,Usman Siddiqui,usman.siddiqui@example.com, Karachi,"Aug 7, 2022",23,3001.32
+C1055,Zain Siddiqui,zain.siddiqui@example.org,MULTAN,2022-01-09,49,2771.11
+C1056,Danish Khan,danish.khan56@example.com,Rawalpindi,2022-06-06,,"$1,306.25"
+C1057,Bilal Chaudhry,bilal.chaudhry@example.org,Lahore,23/01/2024,32,3505.93
+C1058,Rida Raza ,rida.raza@example.com,RAWALPINDI,15 May 2024,37,1403.68
+C1059,Sana Siddiqui,sana.siddiqui@example.org,Karachi,"Mar 16, 2023",28,"$2,460.95"
+C1060, Kamran Malik,kamran.malik@example.com,Rawalpindi,2024-03-27,69,203.85
+C1061,Sana Butt,sana.butt@example.org,KARACHI,2023-09-26,68,4190.81
+C1062,Noor Raza,noor.raza@example.com,Multan,18/05/2022,30,$851.03
+C1063,Hina Chaudhry,hina.chaudhry@example.org,Rawalpindi,5 Sep 2023,27,3154.16
+C1064,Sara Malik,,Peshawar,"Dec 9, 2023",47,2341.34
+C1065,Sana Chaudhry,sana.chaudhry at example.com,Rawalpindi ,2023-05-07,58,"$3,647.86"
+C1066,Omar Ahmed,omar.ahmed@example.com,MULTAN,2024-05-17,35,3689.45
+C1067,Sana Javed,sana.javed@example.org,Karachi,06/01/2023,45,715.97
+C1068,Sana Hussain,sana.hussain@example.com,Karachi,8 Jul 2023,41,"$3,732.06"
+C1069,Kamran Khan,kamran.khan@example.org,Rawalpindi,"Apr 20, 2022",30,2052.32
+C1070,Zain Qureshi,zain.qureshi70@example.com,RAWALPINDI,2024-01-07,59,4123.49
+C1071, Laiba Chaudhry ,laiba.chaudhry@example.org, Lahore,2022-10-01,49,"$1,281.29"
+C1072,Faisal Ahmed,faisal.ahmed@example.com,Multan,05/10/2023,35,549.78
+C1073,Kamran Qureshi,kamran.qureshi@example.org,Peshawar,25 Jun 2024,46,1607.28
+C1074,Omar Chaudhry,omar.chaudhry@example.com,Islamabad,"Aug 17, 2022",61,$291.40
+C1075,Laiba Siddiqui,laiba.siddiqui@example.org,Multan,2024-05-28,44,400.26
+C1076,Rida Siddiqui,,Islamabad,2023-08-23,63,1128.12
+C1077,Adeel Khan,adeel.khan@example.org,Karachi,07/11/2023,47,"$3,450.92"
+C1078,Talha Chaudhry,talha.chaudhry@example.com,Islamabad,5 Oct 2022,66,1026.25
+C1079,Adeel Hussain,adeel.hussain@example.org,Rawalpindi,"Jun 27, 2023",,2347.75
+C1080,Iqra Malik,iqra.malik@example.com,LAHORE,2024-02-11,45,"$1,763.69"
+C1081,Kamran Ahmed,kamran.ahmed@example.org,Multan,2022-10-17,69,2418.34
+C1082, Sana Butt,sana.butt@example.com,Multan,01/12/2023,26,2603.13
+C1083,Faisal Malik,faisal.malik@example.org,Lahore,24 Jan 2024,20,$712.44
+C1084,Ayesha Raza ,@example.com,Lahore,"Feb 14, 2024",53,4539.98
+C1085,Danish Mirza,danish.mirza85@example.org,Rawalpindi,2024-01-27,56,4368.87
+C1086,Laiba Butt,laiba.butt@example.com,Islamabad,2023-05-06,47,$799.92
+C1087,Danish Ahmed,danish.ahmed@example.org,Rawalpindi,05/09/2023,46,1788.32
+C1088,Kamran Butt,, Peshawar,27 May 2023,46,1845.27
+C1089,Ayesha Chaudhry,ayesha.chaudhry@example.org,Lahore,"Jun 5, 2022",42,"$3,758.53"
+C1090,Sara Chaudhry,sara.chaudhry90@example.com,Lahore,2024-06-23,51,1561.20
+C1091,Usman Javed,usman.javed@example.org,Islamabad,2022-04-10,20,1533.05
+C1092,Hina Siddiqui,hina.siddiqui@example.com,Lahore,19/05/2022,46,$263.41
+C1093, Noor Mirza,noor.mirza@example.org,Peshawar,25 Jan 2024,38,3131.85
+C1094,Laiba Chaudhry,laiba.chaudhry@example.com,ISLAMABAD ,"Nov 26, 2022",28,1150.83
+C1095,Faisal Sheikh,faisal.sheikh@example.org,Multan,2022-08-03,64,"$4,272.56"
+C1096,Sara Butt,sara.butt96@example.com,Rawalpindi,2024-03-02,68,698.88
+C1097,Sara Sheikh ,sara.sheikh@example.org,Multan,20/04/2024,32,4946.62
+C1098,Noor Siddiqui,noor.siddiqui@example.com,Multan,14 Feb 2022,43,"$4,523.29"
+C1099,Bilal Mirza,bilal.mirza@example.org,Peshawar,"Mar 22, 2024",31,4747.44
+C1100,Noor Siddiqui,,Islamabad,2024-01-21,40,1413.86
+C1101,Omar Malik,omar.malik@example.org,Peshawar,2024-02-28,25,"$1,679.40"
+C1102,Usman Javed,usman.javed@example.com,ISLAMABAD,10/11/2023,,3485.43
+C1103,Rida Mirza,rida.mirza@example,Lahore,17 Feb 2024,48,767.73
+C1104, Ayesha Mirza,ayesha.mirza@example.com,peshawar,"Sep 11, 2023",36,"$3,447.82"
+C1105,Bilal Qureshi,bilal.qureshi@example.org, Rawalpindi,2023-02-27,18,4758.50
+C1106,Faisal Hussain,faisal.hussain@example.com,RAWALPINDI,2023-06-10,31,3743.61
+C1107,Maria Qureshi,maria.qureshi@example.org,peshawar,02/04/2024,37,$555.82
+C1108,Usman Mirza,usman.mirza@example.com,Rawalpindi,2 Jul 2023,54,3294.12
+C1109,Adeel Hussain,adeel.hussain109@example.org,KARACHI,"Jan 5, 2024",32,3899.88
+C1110,Faisal Ahmed ,faisal.ahmed110@example.com,Multan,2022-09-19,53,$273.08
+C1111,Danish Qureshi,danish.qureshi@example.org,Peshawar,2024-01-24,26,1764.59
+C1112,Rida Khan,,Multan,05/10/2022,33,4805.80
+C1113,Adeel Mirza,adeel.mirza@example.org,Islamabad,17 Oct 2022,46,$719.03
+C1114,Iqra Butt,iqra.butt@example.com,Lahore,"Jun 1, 2022",35,3603.44
+C1115, Talha Qureshi,talha.qureshi@example.org,Islamabad,2022-07-02,65,1366.39
+C1116,Bilal Sheikh,bilal.sheikh@example.com,Peshawar,2023-02-24,40,"$2,397.28"
+C1117,Mehwish Sheikh,mehwish.sheikh@example.org,Rawalpindi,28/05/2022,37,4648.12
+C1118,Sara Javed,sara.javed@example.com,Multan,27 Sep 2023,36,4024.18
+C1119,Sara Mirza,sara.mirza@example.org,ISLAMABAD,"Jun 13, 2022",37,"$3,226.70"
+C1120,Mehwish Javed,mehwish.javed@example.com,Karachi,2022-05-10,51,4538.39
+C1121,Bilal Raza,bilal.raza@example.org,Multan,2023-10-18,47,3910.79
+C1122,Sana Butt,sana.butt@, Karachi,07/07/2022,37,"$4,432.60"
+C1123,Talha Raza ,talha.raza@example.org,Islamabad ,7 Feb 2024,31,2887.61
+C1124,Hamza Chaudhry,,Islamabad,"Feb 28, 2024",26,4921.43
+C1125,Hina Sheikh,hina.sheikh@example.org,islamabad,2022-08-19,,$879.57
+C1126, Sara Khan,sara.khan@example.com,Rawalpindi,2023-04-12,58,2734.96
+C1127,Omar Khan,omar.khan@example.org,Multan,02/05/2024,62,1952.28
+C1128,Omar Qureshi,omar.qureshi128@example.com,peshawar,18 Jan 2024,27,$599.03
+C1129,Rida Hussain,rida.hussain@example.org,Lahore,"Jul 13, 2023",22,4062.67
+C1130,Ayesha Malik,ayesha.malik130@example.com,Karachi,2024-02-07,33,518.03
+C1131,Iqra Siddiqui,iqra.siddiqui@example.org,Peshawar,2023-07-08,50,$974.20
+C1132,Sara Malik,sara.malik132@example.com,Multan,02/03/2024,25,2306.92
+C1133,Laiba Hussain,laiba.hussain133@example.org,Peshawar,22 Jan 2024,41,511.94
+C1134,Sara Raza,sara.raza@example.com,Rawalpindi,"Oct 13, 2023",55,"$2,100.94"
+C1135,Adeel Ahmed,adeel.ahmed@example.org,Lahore,2023-03-24,19,2325.46
+C1136,Zain Qureshi ,,Islamabad,2023-03-17,56,3007.50
+C1137, Bilal Malik,bilal.malik@example.org,karachi,24/05/2022,67,"$1,398.07"
+C1138,Ayesha Mirza,ayesha.mirza138@example.com,RAWALPINDI,9 Jul 2022,55,3284.25
+C1139,Ayesha Qureshi,ayesha.qureshi@example.org, Peshawar,"Jun 28, 2024",61,993.52
+C1140,Laiba Hussain,laiba.hussain@example.com,rawalpindi,2024-01-05,25,"$4,040.99"
+C1141,Danish Chaudhry,danish.chaudhry.example.com,Lahore,2024-03-28,60,3099.30
+C1142,Laiba Raza,laiba.raza@example.com,multan,19/03/2023,59,2146.48
+C1143,Rida Chaudhry,rida.chaudhry@example.org,Multan,27 Jun 2023,49,"$1,868.44"
+C1144,Faisal Qureshi,faisal.qureshi@example.com,Karachi,"Mar 12, 2024",41,1405.27
+C1145,Faisal Hussain,faisal.hussain@example.org,RAWALPINDI,2023-12-04,36,2469.04
+C1146,Zain Hussain,zain.hussain@example.com,peshawar,2023-07-27,45,"$1,476.75"
+C1147,Sara Ahmed,sara.ahmed@example.org,Lahore,17/07/2022,69,4225.77
+C1148, Sana Chaudhry,,KARACHI,1 Mar 2024,,1044.39
+C1149,Noor Raza ,noor.raza@example.org,Rawalpindi,"Jan 2, 2024",50,"$2,787.55"
+C1150,Laiba Khan,laiba.khan150@example.com,Lahore,2023-05-18,68,985.34
+C1005, Faisal Qureshi,faisal.qureshi@example.org,Multan,2024-04-11,23,"$4,447.11"
+C1018,Ayesha Malik,ayesha.malik@example.com,Rawalpindi,12 Feb 2022,68,3491.24
+C1034,Faisal Chaudhry,faisal.chaudhry@example.com,Peshawar,"Mar 8, 2024",23,943.48
+C1053,Bilal Javed,bilal.javed@example.org,Islamabad,28 Apr 2022,24,"$3,298.09"
+C1081,Kamran Ahmed,kamran.ahmed@example.org,Multan,2022-10-17,69,2418.34
+C1102,Usman Javed,usman.javed@example.com,ISLAMABAD,10/11/2023,,3485.43
+C1134,Sara Raza,sara.raza@example.com,Rawalpindi,"Oct 13, 2023",55,"$2,100.94"

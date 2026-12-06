@@ -1,5 +1,6 @@
 .app { display: flex; height: 100%; }
-.main { flex: 1; min-width: 0; overflow: auto; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.content { flex: 1; min-height: 0; overflow: auto; }
 .toast {
   position: fixed; right: var(--s6); bottom: var(--s6);
   padding: var(--s3) var(--s4);

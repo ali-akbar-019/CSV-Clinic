@@ -1,6 +1,8 @@
 import { useRef, useState, type DragEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageShell } from "../components/PageShell";
+import { SAMPLE_DESCRIPTION, SAMPLE_NAME, sampleTable } from "../demo/sample";
 import { ImportDialog } from "../components/ImportDialog";
 import { useWorkspace } from "../state/workspace";
 import type { ImportOptions, Table } from "../engine/types";
@@ -13,8 +15,15 @@ export function Home() {
   const [file, setFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { openDataset, notify } = useWorkspace();
+  const { dataset, entries, openDataset, notify } = useWorkspace();
+  const [pending, setPending] = useState<null | { what: string; run: () => void }>(null);
   const navigate = useNavigate();
+
+  // Opening something new replaces the current dataset, so ask first when there are cleaning steps.
+  const guard = (what: string, run: () => void) => {
+    if (dataset && entries.length > 0) setPending({ what, run });
+    else run();
+  };
 
   const choose = (f: File | undefined) => {
     if (!f) return;
@@ -23,8 +32,15 @@ export function Home() {
       return;
     }
     setError(null);
-    setFile(f);
+    guard(f.name, () => setFile(f));
   };
+
+  const openDemo = () =>
+    guard(SAMPLE_NAME, () => {
+      openDataset(SAMPLE_NAME, sampleTable(), true, { encoding: "utf-8", delimiter: ",", hasHeader: true });
+      notify("Demo opened. It uses fictional data and works fully offline.");
+      navigate("/workspace");
+    });
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -75,13 +91,34 @@ export function Home() {
         <div>
           <h2>Explore CSV Clinic</h2>
           <p className={styles.muted}>
-            Try every feature on Sample Customer Records, a synthetic dataset with common problems.
+            {SAMPLE_DESCRIPTION}
+          </p>
+          <p className={styles.muted}>
+            Try the Data Profile, fix problems in Cleaning Studio, undo in History, then validate and export a cleaned sample.
           </p>
         </div>
-        <button type="button" className="btn" disabled title="Demo mode arrives in a later build step">
+        <button type="button" className="btn primary" onClick={openDemo}>
           Open demo
         </button>
       </div>
+      {pending && (
+        <ConfirmDialog
+          title="Replace the current dataset?"
+          confirmLabel="Replace"
+          destructive
+          onCancel={() => setPending(null)}
+          onConfirm={() => {
+            const run = pending.run;
+            setPending(null);
+            run();
+          }}
+        >
+          <p>
+            Opening {pending.what} closes the dataset you are working on. Its {entries.length} cleaning {entries.length === 1 ? "step is" : "steps are"} not saved.
+            Export a recipe first if you want to keep them.
+          </p>
+        </ConfirmDialog>
+      )}
       {file && <ImportDialog file={file} onClose={() => setFile(null)} onImported={onImported} />}
     </PageShell>
   );
