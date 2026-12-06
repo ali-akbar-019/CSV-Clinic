@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, AlertTriangle, Info, type LucideIcon } from "lucide-react";
+import { AlertCircle, AlertTriangle, Info, Redo2, Undo2, type LucideIcon } from "lucide-react";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyState } from "../components/EmptyState";
 import { OperationForm } from "../components/OperationForm";
 import { PreviewPanel, summarize, type PreviewState } from "../components/PreviewPanel";
 import type { Issue, Severity } from "../engine/issues";
-import { OPERATION_LABELS, OPERATION_TYPES, defaultOperation, type Operation, type OperationType } from "../engine/operations";
-import { PreviewCancelled, type PreviewJob } from "../engine/studio";
+import {
+  OPERATION_LABELS, OPERATION_TYPES, defaultOperation, describeOperation, hasChanges,
+  type Operation, type OperationType,
+} from "../engine/operations";
+import { JobCancelled, type Job } from "../engine/studio";
 import { useStudio } from "../hooks/useStudio";
 import { useWorkspace } from "../state/workspace";
 import styles from "./CleaningStudio.module.css";
@@ -18,24 +22,29 @@ const SEVERITY: Record<Severity, { label: string; icon: LucideIcon }> = {
 };
 
 export function CleaningStudio() {
-  const { dataset } = useWorkspace();
-  const table = dataset?.original;
-  const { load, engine, cancel, retry } = useStudio(table);
+  const { dataset, current, commit, undo, redo, canUndo, canRedo, notify } = useWorkspace();
+  const table = current ?? undefined;
+  const { load, engine, settled, cancel, retry } = useStudio(table);
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Issue | null>(null);
   const [draft, setDraft] = useState<Operation | null>(null);
   const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
-  const jobRef = useRef<PreviewJob | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
+  const previewJob = useRef<Job<unknown> | null>(null);
+  const applyJob = useRef<Job<unknown> | null>(null);
 
   const columnParam = params.get("column");
   const columnFilter = columnParam !== null && Number.isInteger(Number(columnParam)) ? Number(columnParam) : null;
 
+  // A different table (undo, redo, new import) invalidates whatever was selected.
   useEffect(() => {
     setSelected(null);
     setDraft(null);
+    setApplyError(null);
   }, [table]);
 
-  // Build a preview whenever the draft operation changes.
   useEffect(() => {
     if (!draft || !engine || load.status !== "ready") {
       setPreview({ status: "idle" });
@@ -45,12 +54,12 @@ export function CleaningStudio() {
     setPreview({ status: "loading" });
     const timer = window.setTimeout(() => {
       const job = engine.preview(draft);
-      jobRef.current = job;
+      previewJob.current = job;
       job.promise
         .then((data) => alive && setPreview({ status: "ready", data }))
         .catch((err: unknown) => {
           if (!alive) return;
-          if (err instanceof PreviewCancelled) setPreview({ status: "cancelled" });
+          if (err instanceof JobCancelled) setPreview({ status: "cancelled" });
           else setPreview({ status: "error", message: err instanceof Error ? err.message : "The preview failed." });
         });
     }, 250);
@@ -73,7 +82,7 @@ export function CleaningStudio() {
     );
   }
 
-  if (load.status !== "ready") {
+  if (!settled || load.status === "cancelled" || load.status === "error") {
     return (
       <div className={styles.pad}>
         <h1>Cleaning Studio</h1>
@@ -101,28 +110,95 @@ export function CleaningStudio() {
     );
   }
 
-  const issues = columnFilter === null ? load.issues : load.issues.filter((i) => i.column === columnFilter || i.column === null);
+  const allIssues = load.status === "ready" ? load.issues : [];
+  const issues = columnFilter === null ? allIssues : allIssues.filter((i) => i.column === columnFilter || i.column === null);
+  const checking = load.status === "loading";
 
   const pickIssue = (issue: Issue) => {
     setSelected(issue);
     setDraft(issue.fix);
+    setApplyError(null);
   };
   const pickManual = (type: OperationType) => {
     setSelected(null);
     setDraft(defaultOperation(type, columnFilter ?? 0));
+    setApplyError(null);
   };
   const clear = () => {
-    jobRef.current?.cancel();
+    previewJob.current?.cancel();
     setSelected(null);
     setDraft(null);
+    setApplyError(null);
   };
+
+  const safeOps: Operation[] = [];
+  const padded = allIssues.filter((i) => i.kind === "whitespace" && i.column !== null).map((i) => i.column as number);
+  if (padded.length > 0) safeOps.push({ type: "trim", columns: padded });
+  if (allIssues.some((i) => i.kind === "empty_rows")) safeOps.push({ type: "remove_empty_rows" });
+
+  const runApply = async (ops: Operation[]) => {
+    if (!engine) return;
+    setApplying(true);
+    setApplyError(null);
+    let done = 0;
+    let lastLabel = "";
+    try {
+      for (const op of ops) {
+        const label = describeOperation(op, (current ?? table).columns);
+        const job = engine.apply(op);
+        applyJob.current = job;
+        const res = await job.promise;
+        commit(op, label, res.preview, res.table);
+        done++;
+        lastLabel = label;
+      }
+      setSelected(null);
+      setDraft(null);
+      notify(done === 1 ? `Applied: ${lastLabel}` : `Applied ${done} safe fixes`, {
+        label: "Undo",
+        run: () => {
+          for (let i = 0; i < done; i++) undo();
+        },
+      });
+    } catch (err) {
+      if (err instanceof JobCancelled) {
+        notify(done > 0 ? `Stopped after ${done} of ${ops.length} steps. Earlier steps are in History.` : "Apply cancelled. Nothing changed.");
+      } else {
+        setApplyError(err instanceof Error ? err.message : "The change could not be applied. Your data is unchanged.");
+      }
+    } finally {
+      applyJob.current = null;
+      setApplying(false);
+    }
+  };
+
+  const onApply = () => {
+    if (!draft || preview.status !== "ready") return;
+    const s = preview.data.summary;
+    if (s.rowsRemoved > 0 || s.columnsRemoved > 0) setConfirming(true);
+    else void runApply([draft]);
+  };
+
+  const removed = preview.status === "ready" ? preview.data.summary : null;
+  const canApply = !!draft && preview.status === "ready" && hasChanges(preview.data) && !applying;
+  const applyHint = applying ? "Applying" : !draft ? "Choose a fix first"
+    : preview.status !== "ready" ? "Wait for the preview"
+    : !hasChanges(preview.data) ? "This would not change the data" : undefined;
 
   return (
     <div className={styles.page}>
       <div className={styles.head}>
         <div>
           <h1>Cleaning Studio</h1>
-          <p className={styles.muted}>Find problems, preview each fix, then apply it. Nothing changes until you apply.</p>
+          <p className={styles.muted}>Find problems, preview each fix, then apply it. Your original file is never changed.</p>
+        </div>
+        <div className={styles.headActions}>
+          <button type="button" className="btn" disabled={!canUndo || applying} onClick={() => { const l = undo(); if (l) notify(`Undone: ${l}`); }}>
+            <Undo2 size={16} strokeWidth={1.5} aria-hidden="true" /> Undo
+          </button>
+          <button type="button" className="btn" disabled={!canRedo || applying} onClick={() => { const l = redo(); if (l) notify(`Redone: ${l}`); }}>
+            <Redo2 size={16} strokeWidth={1.5} aria-hidden="true" /> Redo
+          </button>
         </div>
       </div>
 
@@ -131,11 +207,24 @@ export function CleaningStudio() {
           <div className={styles.leftTop}>
             <label className={styles.add}>
               <span>Add an operation</span>
-              <select value="" onChange={(e) => e.target.value && pickManual(e.target.value as OperationType)}>
+              <select value="" disabled={applying} onChange={(e) => e.target.value && pickManual(e.target.value as OperationType)}>
                 <option value="">Choose an operation</option>
                 {OPERATION_TYPES.map((t) => <option key={t} value={t}>{OPERATION_LABELS[t]}</option>)}
               </select>
             </label>
+            <button
+              type="button"
+              className="btn"
+              disabled={safeOps.length === 0 || applying || checking}
+              onClick={() => void runApply(safeOps)}
+            >
+              Apply safe fixes
+            </button>
+            <span className={styles.helperText}>
+              {safeOps.length === 0
+                ? "No safe fixes needed. Safe fixes only trim spaces and remove empty rows."
+                : "Safe fixes only trim spaces and remove empty rows."}
+            </span>
             {columnFilter !== null && (
               <p className={styles.filter}>
                 Showing problems in <span className="data">{table.columns[columnFilter] ?? `column ${columnFilter + 1}`}</span>.{" "}
@@ -143,7 +232,13 @@ export function CleaningStudio() {
               </p>
             )}
           </div>
-          {issues.length === 0 ? (
+          {checking ? (
+            <div className={styles.loading} role="status" style={{ padding: "var(--s4)" }}>
+              <p>{`Checking the data: ${load.status === "loading" ? load.label : ""}`}</p>
+              <progress value={load.status === "loading" ? load.done : 0} max={load.status === "loading" ? load.total : 1} aria-label="Checking progress" />
+              <button type="button" className="btn" onClick={cancel}>Cancel</button>
+            </div>
+          ) : issues.length === 0 ? (
             <div className={styles.listEmpty}>
               <EmptyState
                 title="No quality issues detected"
@@ -162,6 +257,7 @@ export function CleaningStudio() {
                       type="button"
                       className={`${styles.issue} ${selected?.id === issue.id ? styles.active : ""}`}
                       aria-current={selected?.id === issue.id}
+                      disabled={applying}
                       onClick={() => pickIssue(issue)}
                     >
                       <span className={styles.issueTitle}>{issue.title}</span>
@@ -178,13 +274,11 @@ export function CleaningStudio() {
         </section>
 
         <section className={styles.center} aria-label="Preview">
-          <PreviewPanel state={preview} columns={table.columns} onCancel={() => jobRef.current?.cancel()} />
+          <PreviewPanel state={preview} columns={table.columns} onCancel={() => previewJob.current?.cancel()} />
         </section>
 
         <aside className={styles.right} aria-label="Settings">
-          {!draft && !selected && (
-            <p className={styles.muted}>Settings for the selected fix appear here.</p>
-          )}
+          {!draft && !selected && <p className={styles.muted}>Settings for the selected fix appear here.</p>}
           {selected && (
             <div className={styles.issueInfo}>
               <h2>{selected.title}</h2>
@@ -200,7 +294,7 @@ export function CleaningStudio() {
             </div>
           )}
           {draft && (
-            <div className={styles.form}>
+            <fieldset className={styles.form} disabled={applying}>
               <h2>{OPERATION_LABELS[draft.type]}</h2>
               <OperationForm op={draft} table={table} onChange={setDraft} />
               {preview.status === "ready" && (
@@ -209,16 +303,41 @@ export function CleaningStudio() {
                   <ul>{summarize(preview.data).map((s) => <li key={s}>{s}</li>)}</ul>
                 </div>
               )}
+            </fieldset>
+          )}
+          {applyError && <p role="alert" className={styles.error}><strong>Not applied.</strong> {applyError}</p>}
+          {applying && (
+            <div role="status" className={styles.applying}>
+              <span>Applying changes.</span>
+              <button type="button" className="btn" onClick={() => applyJob.current?.cancel()}>Cancel</button>
             </div>
           )}
           <div className={styles.actions}>
-            <button type="button" className="btn primary" disabled title="Applying changes arrives in the next build step">
-              Apply
-            </button>
-            <button type="button" className="btn" disabled={!draft && !selected} onClick={clear}>Cancel</button>
+            <button type="button" className="btn primary" disabled={!canApply} title={applyHint} onClick={onApply}>Apply</button>
+            <button type="button" className="btn" disabled={(!draft && !selected) || applying} onClick={clear}>Cancel</button>
           </div>
+          {applyHint && !canApply && draft && <span className={styles.helperText}>{applyHint}.</span>}
         </aside>
       </div>
+
+      {confirming && draft && removed && (
+        <ConfirmDialog
+          title="Remove data from the cleaned copy?"
+          confirmLabel="Apply and remove"
+          destructive
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false);
+            void runApply([draft]);
+          }}
+        >
+          <p>
+            {removed.rowsRemoved > 0 && `${removed.rowsRemoved.toLocaleString()} rows will be removed. `}
+            {removed.columnsRemoved > 0 && `${removed.columnsRemoved.toLocaleString()} columns will be removed. `}
+            Your original file is not changed, and you can undo this from History.
+          </p>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

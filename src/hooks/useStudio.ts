@@ -11,25 +11,21 @@ export type StudioLoad =
 
 const issueCache = new WeakMap<Table, Issue[]>();
 
+/** One worker per mount. It follows whichever table is current. */
 export function useStudio(table: Table | undefined) {
   const [load, setLoad] = useState<StudioLoad>({ status: "loading", done: 0, total: 1, label: "Starting" });
   const [engine, setEngine] = useState<StudioEngine | null>(null);
+  const [settled, setSettled] = useState(false);
   const [run, setRun] = useState(0);
 
   useEffect(() => {
-    if (!table) return;
-    const cached = issueCache.get(table);
     let alive = true;
-    setLoad(
-      cached
-        ? { status: "ready", issues: cached }
-        : { status: "loading", done: 0, total: (table.columns.length + 1) * 2, label: "Starting" },
-    );
-    const eng = new StudioEngine(table, !cached, {
+    const eng = new StudioEngine({
       onProgress: (done, total, label) => alive && setLoad({ status: "loading", done, total, label }),
       onIssues: (issues) => {
-        issueCache.set(table, issues);
-        if (alive) setLoad({ status: "ready", issues });
+        if (!alive) return;
+        setLoad({ status: "ready", issues });
+        setSettled(true);
       },
       onError: (message) => alive && setLoad({ status: "error", message }),
     });
@@ -39,12 +35,33 @@ export function useStudio(table: Table | undefined) {
       eng.dispose();
       setEngine(null);
     };
-  }, [table, run]);
+  }, [run]);
+
+  useEffect(() => {
+    if (!table || !engine) return;
+    const cached = issueCache.get(table);
+    if (cached) {
+      setLoad({ status: "ready", issues: cached });
+      setSettled(true);
+      engine.load(table, false);
+      return;
+    }
+    setLoad({ status: "loading", done: 0, total: (table.columns.length + 1) * 2, label: "Starting" });
+    engine.load(table, true);
+  }, [table, engine]);
+
+  // Remember problems found for a table so undo and redo can reuse them.
+  useEffect(() => {
+    if (table && load.status === "ready") issueCache.set(table, load.issues);
+  }, [table, load]);
 
   const cancel = useCallback(() => {
     engine?.dispose();
     setLoad({ status: "cancelled" });
   }, [engine]);
-  const retry = useCallback(() => setRun((n) => n + 1), []);
-  return { load, engine, cancel, retry };
+  const retry = useCallback(() => {
+    setSettled(false);
+    setRun((n) => n + 1);
+  }, []);
+  return { load, engine, settled, cancel, retry };
 }

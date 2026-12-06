@@ -1,62 +1,104 @@
+import type { ReplayResult } from "./history";
 import type { Issue } from "./issues";
 import type { Operation, PreviewData } from "./operations";
-import type { StudioResponse } from "./studio.worker";
+import type { StudioRequest, StudioResponse } from "./studio.worker";
 import type { Table } from "./types";
 
-export class PreviewCancelled extends Error {
+export class JobCancelled extends Error {
   constructor() {
-    super("Preview cancelled.");
+    super("Cancelled.");
   }
 }
 
-export interface PreviewJob {
-  promise: Promise<PreviewData>;
+export interface Job<T> {
+  promise: Promise<T>;
   cancel: () => void;
 }
+export type PreviewJob = Job<PreviewData>;
 
-interface Handlers {
+export interface Handlers {
   onProgress: (done: number, total: number, label: string) => void;
   onIssues: (issues: Issue[]) => void;
   onError: (message: string) => void;
 }
 
 interface Pending {
-  resolve: (d: PreviewData) => void;
+  resolve: (v: never) => void;
   reject: (e: Error) => void;
 }
 
-/** Owns the background worker that finds problems and builds previews. */
+/** Owns the background worker that finds problems, previews, applies and replays operations. */
 export class StudioEngine {
   private worker: Worker;
   private pending = new Map<number, Pending>();
   private nextId = 1;
+  private epoch = 0;
+  private table: Table | null = null;
+  private detecting = false;
 
-  constructor(private table: Table, detect: boolean, private handlers: Handlers) {
-    this.worker = this.spawn(detect);
+  constructor(private handlers: Handlers) {
+    this.worker = this.spawn();
   }
 
-  private spawn(detect: boolean): Worker {
+  private spawn(): Worker {
     const w = new Worker(new URL("./studio.worker.ts", import.meta.url), { type: "module" });
     w.onmessage = (e: MessageEvent<StudioResponse>) => this.handle(e.data);
     w.onerror = () => {
       this.handlers.onError("The cleaning engine stopped unexpectedly. Try again.");
       this.rejectAll(new Error("The cleaning engine stopped unexpectedly."));
     };
-    w.postMessage({ type: "load", table: this.table, detect });
+    if (this.table) w.postMessage({ type: "load", table: this.table, detect: this.detecting, epoch: this.epoch });
     return w;
   }
 
-  private handle(m: StudioResponse) {
-    if (m.type === "progress") return this.handlers.onProgress(m.done, m.total, m.label);
-    if (m.type === "issues") return this.handlers.onIssues(m.issues);
-    if (m.type === "preview") {
-      this.pending.get(m.id)?.resolve(m.result);
-      this.pending.delete(m.id);
-      return;
+  /** Makes this table the one the worker works on. Pass detect to look for problems in it. */
+  load(table: Table, detect: boolean) {
+    this.epoch++;
+    this.detecting = detect;
+    if (table !== this.table) {
+      this.table = table;
+      this.worker.postMessage({ type: "load", table, detect, epoch: this.epoch } satisfies StudioRequest);
+    } else if (detect) {
+      this.worker.postMessage({ type: "detect", epoch: this.epoch } satisfies StudioRequest);
     }
-    if (m.id === undefined) return this.handlers.onError(m.message);
-    this.pending.get(m.id)?.reject(new Error(m.message));
-    this.pending.delete(m.id);
+  }
+
+  private handle(m: StudioResponse) {
+    switch (m.type) {
+      case "progress":
+        if (m.epoch === this.epoch) this.handlers.onProgress(m.done, m.total, m.label);
+        return;
+      case "issues":
+        if (m.epoch !== this.epoch) return;
+        this.detecting = false;
+        this.handlers.onIssues(m.issues);
+        return;
+      case "error":
+        if (m.id === undefined) {
+          if (m.epoch === undefined || m.epoch === this.epoch) {
+            this.detecting = false;
+            this.handlers.onError(m.message);
+          }
+          return;
+        }
+        this.settle(m.id, (p) => p.reject(new Error(m.message)));
+        return;
+      case "preview":
+        this.settle(m.id, (p) => p.resolve(m.result as never));
+        return;
+      case "applied":
+        this.settle(m.id, (p) => p.resolve({ table: m.table, preview: m.preview } as never));
+        return;
+      case "replayed":
+        this.settle(m.id, (p) => p.resolve({ tables: m.tables, summaries: m.summaries, warnings: m.warnings } as never));
+    }
+  }
+
+  private settle(id: number, fn: (p: Pending) => void) {
+    const p = this.pending.get(id);
+    if (!p) return;
+    this.pending.delete(id);
+    fn(p);
   }
 
   private rejectAll(error: Error) {
@@ -64,24 +106,42 @@ export class StudioEngine {
     this.pending.clear();
   }
 
-  preview(op: Operation): PreviewJob {
+  private send<T>(build: (id: number) => StudioRequest, onResult?: (r: T) => void): Job<T> {
     const id = this.nextId++;
-    const promise = new Promise<PreviewData>((resolve, reject) => this.pending.set(id, { resolve, reject }));
-    this.worker.postMessage({ type: "preview", id, op });
+    const raw = new Promise<T>((resolve, reject) => this.pending.set(id, { resolve: resolve as (v: never) => void, reject }));
+    this.worker.postMessage(build(id));
+    const promise = onResult ? raw.then((r) => (onResult(r), r)) : raw;
     return {
       promise,
       cancel: () => {
         if (!this.pending.has(id)) return;
-        // The only way to stop running work is to restart the worker, then reload the table.
+        // Running work can only be stopped by restarting the worker, which reloads the last table.
         this.worker.terminate();
-        this.rejectAll(new PreviewCancelled());
-        this.worker = this.spawn(false);
+        this.rejectAll(new JobCancelled());
+        this.worker = this.spawn();
       },
     };
   }
 
+  preview(op: Operation): Job<PreviewData> {
+    return this.send((id) => ({ type: "preview", id, op }));
+  }
+
+  /** Applies an operation. The worker keeps the result as its current table. */
+  apply(op: Operation): Job<{ table: Table; preview: PreviewData }> {
+    return this.send<{ table: Table; preview: PreviewData }>(
+      (id) => ({ type: "apply", id, op }),
+      (r) => { this.table = r.table; },
+    );
+  }
+
+  /** Runs operations in order from the loaded table without changing it. */
+  replay(ops: Operation[]): Job<ReplayResult> {
+    return this.send((id) => ({ type: "replay", id, ops }));
+  }
+
   dispose() {
     this.worker.terminate();
-    this.rejectAll(new PreviewCancelled());
+    this.rejectAll(new JobCancelled());
   }
 }

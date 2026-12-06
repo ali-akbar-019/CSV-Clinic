@@ -6,5 +6,8 @@
   background: var(--text); color: var(--bg);
   border-radius: var(--r-sm);
   border-left: 4px solid var(--success);
-  max-width: 360px;
+  max-width: 420px;
+  z-index: 50;
 }
+.toast span { margin-right: var(--s3); }
+.toastAction { padding: 0; border: 0; background: none; color: #f1ddd3; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }

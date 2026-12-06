@@ -20,7 +20,7 @@ const items: Item[] = [
 ];
 
 export function Sidebar() {
-  const { dataset } = useWorkspace();
+  const { dataset, current } = useWorkspace();
 
   return (
     <aside className={styles.sidebar}>
@@ -62,7 +62,7 @@ export function Sidebar() {
           <div className={styles.current}>
             <span className={styles.currentName}>{dataset.name}</span>
             <span className={styles.helper}>
-              {dataset.rowCount.toLocaleString()} rows, {dataset.columnCount} columns
+              {(current ?? dataset.original).rows.length.toLocaleString()} rows, {(current ?? dataset.original).columns.length} columns
             </span>
           </div>
         )}

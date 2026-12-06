@@ -8,12 +8,13 @@ import { useWorkspace } from "../state/workspace";
 import styles from "./Workspace.module.css";
 
 export function Workspace() {
-  const { dataset } = useWorkspace();
+  const { dataset, current, pointer } = useWorkspace();
+  const [view, setView] = useState<"cleaned" | "original">("cleaned");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortState | null>(null);
   const deferred = useDeferredValue(query);
 
-  const table = dataset?.original;
+  const table = dataset ? (view === "original" ? dataset.original : current ?? dataset.original) : undefined;
 
   const order = useMemo(() => {
     if (!table) return [];
@@ -64,10 +65,19 @@ export function Workspace() {
             <span className={styles.file}>{dataset.name}</span>
             {dataset.isDemo && <span className={styles.badge}>Demo data</span>}
             <br />
-            {dataset.rowCount.toLocaleString()} rows, {dataset.columnCount} columns
+            {table.rows.length.toLocaleString()} rows, {table.columns.length} columns
             {table.malformedRows > 0 && `, ${table.malformedRows.toLocaleString()} rows with an unexpected field count`}
           </p>
         </div>
+        {pointer > 0 && (
+          <label className={styles.view}>
+            <span>Showing</span>
+            <select value={view} onChange={(e) => setView(e.target.value as "cleaned" | "original")}>
+              <option value="cleaned">Cleaned data</option>
+              <option value="original">Original data</option>
+            </select>
+          </label>
+        )}
         <label className={styles.search}>
           <Search size={16} strokeWidth={1.5} aria-hidden="true" />
           <input
@@ -100,7 +110,7 @@ export function Workspace() {
         )}
       </div>
       <p className={styles.helper}>
-        Showing {order.length.toLocaleString()} of {dataset.rowCount.toLocaleString()} rows. Sorting and search change the view only, not the data.
+        Showing {order.length.toLocaleString()} of {table.rows.length.toLocaleString()} rows. Sorting and search change the view only, not the data.
       </p>
     </div>
   );

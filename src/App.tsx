@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { HashRouter, Route, Routes } from "react-router-dom";
 import { Sidebar } from "./components/Sidebar";
 import { WorkspaceProvider, useWorkspace } from "./state/workspace";
@@ -11,7 +12,40 @@ import styles from "./App.module.css";
 
 function Toast() {
   const { toast } = useWorkspace();
-  return toast ? <div className={styles.toast} role="status">{toast}</div> : null;
+  if (!toast) return null;
+  return (
+    <div className={styles.toast} role="status">
+      <span>{toast.message}</span>
+      {toast.action && (
+        <button type="button" className={styles.toastAction} onClick={toast.action.run}>{toast.action.label}</button>
+      )}
+    </div>
+  );
+}
+
+/** Ctrl or Cmd Z to undo, Ctrl or Cmd Shift Z (or Ctrl Y) to redo, outside text fields. */
+function Shortcuts() {
+  const { undo, redo, notify } = useWorkspace();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        const label = undo();
+        if (label) notify(`Undone: ${label}`);
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        const label = redo();
+        if (label) notify(`Redone: ${label}`);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo, notify]);
+  return null;
 }
 
 export default function App() {
@@ -32,6 +66,7 @@ export default function App() {
             </Routes>
           </main>
           <Toast />
+          <Shortcuts />
         </div>
       </HashRouter>
     </WorkspaceProvider>

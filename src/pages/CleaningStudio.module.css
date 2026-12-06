@@ -37,3 +37,9 @@
   .left { border-right: 0; border-bottom: 1px solid var(--border); max-height: 320px; }
   .right { border-left: 0; border-top: 1px solid var(--border); }
 }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); flex-wrap: wrap; }
+.headActions { display: flex; gap: var(--s2); }
+.helperText { font-size: var(--fs-helper); color: var(--text-2); }
+.applying { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+.form { border: 0; padding: 0; margin: 0; min-width: 0; }
+.issue:disabled { cursor: not-allowed; opacity: 0.6; }

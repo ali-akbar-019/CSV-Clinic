@@ -142,8 +142,8 @@ function Detail({ c, rows }: { c: ColumnProfile; rows: number }) {
 }
 
 export function DataProfile() {
-  const { dataset } = useWorkspace();
-  const { state, cancel, retry } = useProfile(dataset?.original);
+  const { dataset, current, pointer } = useWorkspace();
+  const { state, cancel, retry } = useProfile(current ?? undefined);
   const [selected, setSelected] = useState(0);
 
   useEffect(() => setSelected(0), [dataset]);
@@ -200,7 +200,7 @@ export function DataProfile() {
     <div className={styles.page}>
       <div>
         <h1>Data Profile</h1>
-        <p className={styles.muted}>Type, missing values and spread of every column in {dataset.name}.</p>
+        <p className={styles.muted}>Type, missing values and spread of every column in {dataset.name}{pointer > 0 ? ", after your cleaning steps" : ""}.</p>
       </div>
       <Summary p={profile} />
       <div className={styles.body}>
