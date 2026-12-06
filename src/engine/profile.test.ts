@@ -14,6 +14,8 @@ describe("values", () => {
     expect(classifyValue("Yes")).toBe("boolean");
     expect(classifyValue("2024-03-05")).toBe("date");
     expect(classifyValue("5 Jan 2024")).toBe("date");
+    expect(classifyValue("05-Jan-2024")).toBe("date");
+    expect(classifyValue("Jan 5, 2024")).toBe("date");
     expect(classifyValue("13/45/2024")).toBe("text");
     expect(classifyValue("hello")).toBe("text");
   });

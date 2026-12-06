@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { parseRows } from "../engine/csv";
 import { detectDelimiter, detectEncoding, detectHeader } from "../engine/detect";
 import { ImportError, startImport, type ImportJob } from "../engine/importer";
-import type { Delimiter, Table } from "../engine/types";
+import type { Delimiter, ImportOptions, Table } from "../engine/types";
 import styles from "./ImportDialog.module.css";
 
 const SAMPLE_BYTES = 64 * 1024;
@@ -30,7 +30,7 @@ type Phase =
 interface Props {
   file: File;
   onClose: () => void;
-  onImported: (table: Table) => void;
+  onImported: (table: Table, options: ImportOptions) => void;
 }
 
 export function ImportDialog({ file, onClose, onImported }: Props) {
@@ -104,7 +104,7 @@ export function ImportDialog({ file, onClose, onImported }: Props) {
     try {
       const table = await job.promise;
       jobRef.current = null;
-      onImported(table);
+      onImported(table, { encoding, delimiter, hasHeader });
     } catch (err) {
       jobRef.current = null;
       if (err instanceof ImportError && err.kind === "cancelled") return;

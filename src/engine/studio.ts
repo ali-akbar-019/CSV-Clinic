@@ -2,6 +2,7 @@ import type { ReplayResult } from "./history";
 import type { Issue } from "./issues";
 import type { Operation, PreviewData } from "./operations";
 import type { StudioRequest, StudioResponse } from "./studio.worker";
+import type { ColumnRule, ValidationReport } from "./validation";
 import type { Table } from "./types";
 
 export class JobCancelled extends Error {
@@ -31,6 +32,7 @@ interface Pending {
 export class StudioEngine {
   private worker: Worker;
   private pending = new Map<number, Pending>();
+  private progress = new Map<number, (done: number, total: number, label: string) => void>();
   private nextId = 1;
   private epoch = 0;
   private table: Table | null = null;
@@ -83,6 +85,12 @@ export class StudioEngine {
         }
         this.settle(m.id, (p) => p.reject(new Error(m.message)));
         return;
+      case "jobProgress":
+        this.progress.get(m.id)?.(m.done, m.total, m.label);
+        return;
+      case "validated":
+        this.settle(m.id, (p) => p.resolve(m.report as never));
+        return;
       case "preview":
         this.settle(m.id, (p) => p.resolve(m.result as never));
         return;
@@ -98,12 +106,14 @@ export class StudioEngine {
     const p = this.pending.get(id);
     if (!p) return;
     this.pending.delete(id);
+    this.progress.delete(id);
     fn(p);
   }
 
   private rejectAll(error: Error) {
     for (const p of this.pending.values()) p.reject(error);
     this.pending.clear();
+    this.progress.clear();
   }
 
   private send<T>(build: (id: number) => StudioRequest, onResult?: (r: T) => void): Job<T> {
@@ -133,6 +143,18 @@ export class StudioEngine {
       (id) => ({ type: "apply", id, op }),
       (r) => { this.table = r.table; },
     );
+  }
+
+  /** Compares the original and cleaned data and checks the column rules. */
+  validate(
+    args: { original: Table; cleaned: Table; rules: ColumnRule[]; nameMap: [string, string][] },
+    onProgress: (done: number, total: number, label: string) => void,
+  ): Job<ValidationReport> {
+    const job = this.send<ValidationReport>((id) => {
+      this.progress.set(id, onProgress);
+      return { type: "validate", id, ...args };
+    });
+    return job;
   }
 
   /** Runs operations in order from the loaded table without changing it. */

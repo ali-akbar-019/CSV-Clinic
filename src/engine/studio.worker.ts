@@ -2,6 +2,7 @@ import { replayOperations, ReplayError, type ReplayResult } from "./history";
 import { detectIssues, type Issue } from "./issues";
 import { applyOperation, type Operation, type PreviewData } from "./operations";
 import { profileDataset } from "./profile";
+import { validateDatasets, type ColumnRule, type ValidationReport } from "./validation";
 import type { Table } from "./types";
 
 export type StudioRequest =
@@ -9,11 +10,14 @@ export type StudioRequest =
   | { type: "detect"; epoch: number }
   | { type: "preview"; id: number; op: Operation }
   | { type: "apply"; id: number; op: Operation }
-  | { type: "replay"; id: number; ops: Operation[] };
+  | { type: "replay"; id: number; ops: Operation[] }
+  | { type: "validate"; id: number; original: Table; cleaned: Table; rules: ColumnRule[]; nameMap: [string, string][] };
 
 export type StudioResponse =
   | { type: "progress"; epoch: number; done: number; total: number; label: string }
   | { type: "issues"; epoch: number; issues: Issue[] }
+  | { type: "jobProgress"; id: number; done: number; total: number; label: string }
+  | { type: "validated"; id: number; report: ValidationReport }
   | { type: "preview"; id: number; result: PreviewData }
   | { type: "applied"; id: number; table: Table; preview: PreviewData }
   | ({ type: "replayed"; id: number } & ReplayResult)
@@ -59,6 +63,12 @@ ctx.onmessage = (e) => {
     return;
   }
   try {
+    if (m.type === "validate") {
+      const report = validateDatasets(m.original, m.cleaned, m.rules, m.nameMap, (done, total, label) =>
+        ctx.postMessage({ type: "jobProgress", id: m.id, done, total, label }));
+      ctx.postMessage({ type: "validated", id: m.id, report });
+      return;
+    }
     if (!table) throw new Error("The dataset is not loaded yet.");
     if (m.type === "preview") {
       ctx.postMessage({ type: "preview", id: m.id, result: applyOperation(table, m.op).preview });

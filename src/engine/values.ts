@@ -54,7 +54,7 @@ export function parseDateValue(raw: string, slashOrder: SlashOrder = "mdy"): Par
     const t = make(+m[3], +m[2], +m[1]);
     return t === null ? null : { time: t, format: "DD.MM.YYYY" };
   }
-  if ((m = v.match(/^(\d{1,2})[ -]([A-Za-z]{3,9})\.?[ -,]+(\d{4})$/))) {
+  if ((m = v.match(/^(\d{1,2})[ -]([A-Za-z]{3,9})\.?[ ,-]+(\d{4})$/))) {
     const mi = monthIndex(m[2]);
     const t = mi < 0 ? null : make(+m[3], mi + 1, +m[1]);
     return t === null ? null : { time: t, format: "D Mon YYYY" };

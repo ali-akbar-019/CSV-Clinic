@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
 import { ImportDialog } from "../components/ImportDialog";
 import { useWorkspace } from "../state/workspace";
-import type { Table } from "../engine/types";
+import type { ImportOptions, Table } from "../engine/types";
 import styles from "./Home.module.css";
 
 const ACCEPTED = /\.(csv|tsv|txt)$/i;
@@ -32,9 +32,9 @@ export function Home() {
     choose(e.dataTransfer.files[0]);
   };
 
-  const onImported = (table: Table) => {
+  const onImported = (table: Table, options: ImportOptions) => {
     if (!file) return;
-    openDataset(file.name, table);
+    openDataset(file.name, table, false, options);
     notify(`Imported ${table.rows.length.toLocaleString()} rows, ${table.columns.length} columns.`);
     setFile(null);
     navigate("/workspace");

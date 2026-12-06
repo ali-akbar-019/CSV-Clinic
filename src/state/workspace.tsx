@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { newEntryId, type HistoryEntry } from "../engine/history";
 import type { Operation, PreviewData } from "../engine/operations";
-import type { Table } from "../engine/types";
+import type { ImportOptions, Table } from "../engine/types";
+import type { ColumnRule } from "../engine/validation";
 
 export interface DatasetInfo {
   name: string;
   isDemo: boolean;
+  /** How the file was read, so exported scripts can read it the same way. */
+  source?: ImportOptions;
   /** The imported data. Never changed. Cleaning works on copies. */
   original: Table;
 }
@@ -31,7 +34,10 @@ interface WorkspaceValue {
   pointer: number;
   canUndo: boolean;
   canRedo: boolean;
-  openDataset: (name: string, table: Table, isDemo?: boolean) => void;
+  openDataset: (name: string, table: Table, isDemo?: boolean, source?: ImportOptions) => void;
+  rules: ColumnRule[];
+  setRules: (rules: ColumnRule[]) => void;
+  states: Table[];
   closeDataset: () => void;
   commit: (op: Operation, label: string, preview: PreviewData, table: Table) => void;
   undo: () => string | null;
@@ -48,6 +54,7 @@ const Ctx = createContext<WorkspaceValue | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [dataset, setDataset] = useState<DatasetInfo | null>(null);
   const [cleaning, setCleaning] = useState<Cleaning>({ entries: [], pointer: 0, states: [] });
+  const [rules, setRules] = useState<ColumnRule[]>([]);
   const [toast, setToast] = useState<WorkspaceValue["toast"]>(null);
   const timer = useRef<number>();
   const latest = useRef(cleaning);
@@ -60,9 +67,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const openDataset = useCallback((name: string, table: Table, isDemo = false) => {
+  const openDataset = useCallback((name: string, table: Table, isDemo = false, source?: ImportOptions) => {
     const original = Object.freeze(table) as Table;
-    setDataset({ name, isDemo, original });
+    setDataset({ name, isDemo, source, original });
+    setRules([]);
     setCleaning({ entries: [], pointer: 0, states: [original] });
   }, []);
   const closeDataset = useCallback(() => {
@@ -116,6 +124,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       pointer: cleaning.pointer,
       canUndo: cleaning.pointer > 0,
       canRedo: cleaning.pointer < cleaning.entries.length,
+      rules, setRules, states: cleaning.states,
       openDataset, closeDataset, commit, undo, redo, restoreTo, replaceHistory, startOver, toast, notify,
     }),
     [dataset, cleaning, openDataset, closeDataset, commit, undo, redo, restoreTo, replaceHistory, startOver, toast, notify],
