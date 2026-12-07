@@ -34,6 +34,14 @@ flowchart LR
 | Export Engine | `engine/exportCsv.ts`, `engine/recipe.ts`, `engine/pythonScript.ts`, `engine/export.worker.ts` |
 | Demo Dataset Manager | `demo/sample.ts`, `components/DemoBanner.tsx` |
 
+## Guided demo
+
+`src/tour` holds a script of steps and a runner. The runner does not replay a recording. It navigates to each page, finds
+the real controls through `data-tour` attributes, highlights them and clicks them like a user would, then waits for the
+app to finish its work in the background. Because it uses the real interface, the demo cannot drift away from what the
+app does. `steps.test.ts` checks that every control the script uses still exists and that every problem it selects is
+really in the demo data. While the demo runs, real clicks and keys are ignored so a stray touch cannot derail it.
+
 ## Key decisions
 
 **Immutable original, replayable history.** The imported table is frozen. Each applied step produces a new table that

@@ -40,7 +40,7 @@ function Summary({ p }: { p: DatasetProfile }) {
     ["Empty columns", n(p.emptyColumns)],
   ];
   return (
-    <dl className={styles.summary}>
+    <dl className={styles.summary} data-tour="summary">
       {items.map(([k, v]) => (
         <div key={k} className={styles.stat}>
           <dt>{k}</dt>
@@ -68,7 +68,7 @@ function Detail({ c, rows }: { c: ColumnProfile; rows: number }) {
   const topMax = c.topValues[0]?.count ?? 1;
 
   return (
-    <div className={styles.detail}>
+    <div className={styles.detail} data-tour="detail">
       <h2 className={styles.colName}>{c.name}</h2>
       <p className={styles.muted}>{TYPE_LABEL[c.type]}, {n(c.nonEmpty)} filled cells</p>
       <div><Link className="btn" to={`/studio?column=${c.index}`}>Find issues in this column</Link></div>
@@ -211,6 +211,7 @@ export function DataProfile() {
               type="button"
               className={`${styles.item} ${c.index === col.index ? styles.active : ""}`}
               aria-current={c.index === col.index}
+              data-tour={`column:${c.name}`}
               onClick={() => setSelected(c.index)}
             >
               <span className={`data ${styles.itemName}`}>{c.name}</span>

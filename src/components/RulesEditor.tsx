@@ -67,20 +67,20 @@ export function RulesEditor({ columns, rules, results, onChange }: Props) {
       <div className={styles.form}>
         <label>
           <span>Column</span>
-          <select value={column} onChange={(e) => setColumn(e.target.value)}>
+          <select data-tour="rule-column" value={column} onChange={(e) => setColumn(e.target.value)}>
             {columns.map((c, i) => <option key={i} value={c}>{c}</option>)}
           </select>
         </label>
         <label>
           <span>Rule</span>
-          <select value={type} onChange={(e) => { setType(e.target.value as RuleType); setError(null); }}>
+          <select data-tour="rule-type" value={type} onChange={(e) => { setType(e.target.value as RuleType); setError(null); }}>
             {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
           </select>
         </label>
         {type === "number_range" && (
           <>
-            <label><span>Minimum</span><input value={a} onChange={(e) => setA(e.target.value)} inputMode="decimal" /></label>
-            <label><span>Maximum</span><input value={b} onChange={(e) => setB(e.target.value)} inputMode="decimal" /></label>
+            <label><span>Minimum</span><input data-tour="rule-min" value={a} onChange={(e) => setA(e.target.value)} inputMode="decimal" /></label>
+            <label><span>Maximum</span><input data-tour="rule-max" value={b} onChange={(e) => setB(e.target.value)} inputMode="decimal" /></label>
           </>
         )}
         {type === "matches" && (
@@ -92,14 +92,14 @@ export function RulesEditor({ columns, rules, results, onChange }: Props) {
         {type === "max_length" && (
           <label><span>Characters</span><input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" /></label>
         )}
-        <button type="button" className="btn" onClick={add} disabled={columns.length === 0}>Add rule</button>
+        <button type="button" className="btn" data-tour="rule-add" onClick={add} disabled={columns.length === 0}>Add rule</button>
       </div>
       {error && <p role="alert" className={styles.error}>{error}</p>}
 
       {rules.length === 0 ? (
-        <p className={styles.muted}>No column rules yet. Rules are checked on the cleaned data when you run validation.</p>
+        <p className={styles.muted} data-tour="rules-list">No column rules yet. Rules are checked on the cleaned data when you run validation.</p>
       ) : (
-        <ul className={styles.list}>
+        <ul className={styles.list} data-tour="rules-list">
           {rules.map((r) => {
             const res = results?.get(r.id);
             return (

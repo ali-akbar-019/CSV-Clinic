@@ -52,6 +52,7 @@ export function DataTable({ columns, rows, order, sort, onSort }: Props) {
       aria-colcount={columns.length + 1}
       tabIndex={0}
       aria-label="Dataset rows"
+      data-tour="table"
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
     >
       <div className={styles.head} style={{ width, height: HEAD_H }} role="row" aria-rowindex={1}>
@@ -67,7 +68,7 @@ export function DataTable({ columns, rows, order, sort, onSort }: Props) {
               aria-colindex={c + 2}
               aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
             >
-              <button type="button" className={styles.sortBtn} onClick={() => onSort(c)} title={`Sort by ${name}`}>
+              <button type="button" className={styles.sortBtn} data-tour={`sort:${name}`} onClick={() => onSort(c)} title={`Sort by ${name}`}>
                 <span className={styles.name}>{name}</span>
                 {active && (sort.dir === "asc" ? <ArrowUp size={14} strokeWidth={1.5} /> : <ArrowDown size={14} strokeWidth={1.5} />)}
               </button>

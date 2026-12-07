@@ -1,0 +1,15 @@
+.panel {
+  position: fixed; left: var(--sidebar-w); right: 0; bottom: 0; z-index: 60;
+  display: flex; flex-direction: column; gap: var(--s2);
+  padding: var(--s4) var(--s6);
+  background: var(--surface);
+  border-top: 2px solid var(--accent);
+  min-height: 148px;
+}
+.panel h2 { font-size: var(--fs-body); }
+.panel p { margin: 0; max-width: 100ch; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.count { font-size: var(--fs-helper); color: var(--text-2); }
+.actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.panel progress { width: 100%; height: 6px; accent-color: var(--accent); margin-top: auto; }
+@media (max-width: 800px) { .panel { left: 64px; padding: var(--s3) var(--s4); } }

@@ -72,7 +72,7 @@ export function Workspace() {
         {pointer > 0 && (
           <label className={styles.view}>
             <span>Showing</span>
-            <select value={view} onChange={(e) => setView(e.target.value as "cleaned" | "original")}>
+            <select data-tour="view-select" value={view} onChange={(e) => setView(e.target.value as "cleaned" | "original")}>
               <option value="cleaned">Cleaned data</option>
               <option value="original">Original data</option>
             </select>

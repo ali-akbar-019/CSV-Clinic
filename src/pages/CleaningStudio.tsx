@@ -22,9 +22,9 @@ const SEVERITY: Record<Severity, { label: string; icon: LucideIcon }> = {
 };
 
 export function CleaningStudio() {
-  const { dataset, current, commit, undo, redo, canUndo, canRedo, notify } = useWorkspace();
+  const { dataset, current, pointer, commit, undo, redo, canUndo, canRedo, notify } = useWorkspace();
   const table = current ?? undefined;
-  const { load, engine, settled, cancel, retry } = useStudio(table);
+  const { load, engine, settled, readyFor, cancel, retry } = useStudio(table);
   const [params, setParams] = useSearchParams();
   const [selected, setSelected] = useState<Issue | null>(null);
   const [draft, setDraft] = useState<Operation | null>(null);
@@ -113,6 +113,7 @@ export function CleaningStudio() {
   const allIssues = load.status === "ready" ? load.issues : [];
   const issues = columnFilter === null ? allIssues : allIssues.filter((i) => i.column === columnFilter || i.column === null);
   const checking = load.status === "loading";
+  const fresh = load.status === "ready" && readyFor === table;
 
   const pickIssue = (issue: Issue) => {
     setSelected(issue);
@@ -203,7 +204,14 @@ export function CleaningStudio() {
       </div>
 
       <div className={styles.body}>
-        <section className={styles.left} aria-label="Problems">
+        <section
+          className={styles.left}
+          aria-label="Problems"
+          data-tour="issues"
+          data-tour-state={fresh ? "ready" : "checking"}
+          data-tour-version={pointer}
+          data-tour-busy={applying ? "1" : undefined}
+        >
           <div className={styles.leftTop}>
             <label className={styles.add}>
               <span>Add an operation</span>
@@ -215,6 +223,7 @@ export function CleaningStudio() {
             <button
               type="button"
               className="btn"
+              data-tour="safe-fixes"
               disabled={safeOps.length === 0 || applying || checking}
               onClick={() => void runApply(safeOps)}
             >
@@ -257,6 +266,7 @@ export function CleaningStudio() {
                       type="button"
                       className={`${styles.issue} ${selected?.id === issue.id ? styles.active : ""}`}
                       aria-current={selected?.id === issue.id}
+                      data-tour={`issue:${issue.id}`}
                       disabled={applying}
                       onClick={() => pickIssue(issue)}
                     >
@@ -273,11 +283,11 @@ export function CleaningStudio() {
           )}
         </section>
 
-        <section className={styles.center} aria-label="Preview">
+        <section className={styles.center} aria-label="Preview" data-tour="preview" data-tour-state={preview.status}>
           <PreviewPanel state={preview} columns={table.columns} onCancel={() => previewJob.current?.cancel()} />
         </section>
 
-        <aside className={styles.right} aria-label="Settings">
+        <aside className={styles.right} aria-label="Settings" data-tour="settings">
           {!draft && !selected && <p className={styles.muted}>Settings for the selected fix appear here.</p>}
           {selected && (
             <div className={styles.issueInfo}>
@@ -313,7 +323,7 @@ export function CleaningStudio() {
             </div>
           )}
           <div className={styles.actions}>
-            <button type="button" className="btn primary" disabled={!canApply} title={applyHint} onClick={onApply}>Apply</button>
+            <button type="button" className="btn primary" data-tour="apply" disabled={!canApply} title={applyHint} onClick={onApply}>Apply</button>
             <button type="button" className="btn" disabled={(!draft && !selected) || applying} onClick={clear}>Cancel</button>
           </div>
           {applyHint && !canApply && draft && <span className={styles.helperText}>{applyHint}.</span>}

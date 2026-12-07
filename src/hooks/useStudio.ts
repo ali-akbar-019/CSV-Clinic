@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Issue } from "../engine/issues";
 import { StudioEngine } from "../engine/studio";
 import type { Table } from "../engine/types";
@@ -16,6 +16,8 @@ export function useStudio(table: Table | undefined) {
   const [load, setLoad] = useState<StudioLoad>({ status: "loading", done: 0, total: 1, label: "Starting" });
   const [engine, setEngine] = useState<StudioEngine | null>(null);
   const [settled, setSettled] = useState(false);
+  const [readyFor, setReadyFor] = useState<Table | null>(null);
+  const loadingFor = useRef<Table | null>(null);
   const [run, setRun] = useState(0);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export function useStudio(table: Table | undefined) {
       onIssues: (issues) => {
         if (!alive) return;
         setLoad({ status: "ready", issues });
+        setReadyFor(loadingFor.current);
         setSettled(true);
       },
       onError: (message) => alive && setLoad({ status: "error", message }),
@@ -40,8 +43,10 @@ export function useStudio(table: Table | undefined) {
   useEffect(() => {
     if (!table || !engine) return;
     const cached = issueCache.get(table);
+    loadingFor.current = table;
     if (cached) {
       setLoad({ status: "ready", issues: cached });
+      setReadyFor(table);
       setSettled(true);
       engine.load(table, false);
       return;
@@ -63,5 +68,5 @@ export function useStudio(table: Table | undefined) {
     setSettled(false);
     setRun((n) => n + 1);
   }, []);
-  return { load, engine, settled, cancel, retry };
+  return { load, engine, settled, readyFor, cancel, retry };
 }

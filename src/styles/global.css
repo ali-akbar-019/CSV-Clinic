@@ -40,3 +40,11 @@ code, .data { font-family: var(--font-data); font-size: var(--fs-label); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Guided demo */
+.tour-highlight { outline: 3px solid var(--accent) !important; outline-offset: 3px; }
+.tour-padding { padding-bottom: 188px; }
+/* Used when taking screenshots for the documentation: no caption, no highlight ring. */
+body[data-tour-capture="1"] [data-tour-panel] { display: none; }
+body[data-tour-capture="1"] .tour-padding { padding-bottom: 0; }
+body[data-tour-capture="1"] .tour-highlight { outline: none !important; }

@@ -63,10 +63,10 @@ export function History() {
           <p className={styles.muted}>Every change made to the cleaned copy. Your original file is never changed.</p>
         </div>
         <div className={styles.headActions}>
-          <button type="button" className="btn" disabled={!canUndo || busy} onClick={() => { const l = undo(); if (l) notify(`Undone: ${l}`); }}>
+          <button type="button" className="btn" data-tour="undo" disabled={!canUndo || busy} onClick={() => { const l = undo(); if (l) notify(`Undone: ${l}`); }}>
             <Undo2 size={16} strokeWidth={1.5} aria-hidden="true" /> Undo
           </button>
-          <button type="button" className="btn" disabled={!canRedo || busy} onClick={() => { const l = redo(); if (l) notify(`Redone: ${l}`); }}>
+          <button type="button" className="btn" data-tour="redo" disabled={!canRedo || busy} onClick={() => { const l = redo(); if (l) notify(`Redone: ${l}`); }}>
             <Redo2 size={16} strokeWidth={1.5} aria-hidden="true" /> Redo
           </button>
           <button type="button" className="btn" disabled={entries.length === 0 || busy} onClick={() => setConfirmStartOver(true)}>Start over</button>
@@ -87,7 +87,7 @@ export function History() {
           action={<Link className="btn primary" to="/studio">Open Cleaning Studio</Link>}
         />
       ) : (
-        <ol className={styles.timeline}>
+        <ol className={styles.timeline} data-tour="timeline">
           <li className={`${styles.step} ${pointer === 0 ? styles.here : ""}`}>
             <div className={styles.main}>
               <span className={styles.num}>0</span>

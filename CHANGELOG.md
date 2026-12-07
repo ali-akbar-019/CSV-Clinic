@@ -17,6 +17,8 @@ First public release.
 - Validation that compares the original with the cleaned data, plus custom column rules
 - Export of cleaned CSV, recipe JSON, history JSON and a standard library Python script
 - Offline demo mode with a synthetic dataset and a reset action
+- Guided demo that plays the whole flow on the real app, with captions, pause, next and stop
+- `npm run screenshots`, which plays the guided demo in a browser and saves the README images
 - Unit, component and browser tests, a benchmark, and GitHub Actions workflows
 
 ### Known limitations

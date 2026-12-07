@@ -29,7 +29,7 @@ export function ConfirmDialog({ title, children, confirmLabel, destructive, onCo
       <div className={styles.body}>{children}</div>
       <div className={styles.actions}>
         <button type="button" className="btn" autoFocus onClick={onCancel}>Cancel</button>
-        <button type="button" className={`btn ${destructive ? styles.danger : "primary"}`} onClick={onConfirm}>
+        <button type="button" data-tour="confirm" className={`btn ${destructive ? styles.danger : "primary"}`} onClick={onConfirm}>
           {confirmLabel}
         </button>
       </div>

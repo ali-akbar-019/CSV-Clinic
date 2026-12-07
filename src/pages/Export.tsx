@@ -158,12 +158,12 @@ export function Export() {
       </div>
 
       <div className={styles.grid}>
-        <section className={styles.panel} aria-labelledby="validate-title">
+        <section className={styles.panel} aria-labelledby="validate-title" data-tour="validation" data-tour-state={validation.status}>
           <h2 id="validate-title">Validate</h2>
           <p className={styles.muted}>Run every quality check again on the cleaned data and compare it with the original import.</p>
 
           <div className={styles.row}>
-            <button type="button" className="btn primary" onClick={runValidation} disabled={validation.status === "running" || !engine}>
+            <button type="button" className="btn primary" data-tour="validate" onClick={runValidation} disabled={validation.status === "running" || !engine}>
               {report ? "Run validation again" : "Run validation"}
             </button>
             {validation.status === "running" && <button type="button" className="btn" onClick={cancelValidation}>Cancel</button>}
@@ -179,7 +179,7 @@ export function Export() {
           {validation.status === "error" && <p role="alert" className={styles.error}><strong>Validation failed.</strong> {validation.message}</p>}
 
           {report && (
-            <div className={styles.results}>
+            <div className={styles.results} data-tour="results">
               {stale && (
                 <p className={styles.warn} role="status">
                   <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" />
@@ -240,7 +240,7 @@ export function Export() {
           <RulesEditor columns={current.columns} rules={rules} results={results} onChange={setRules} />
         </section>
 
-        <section className={styles.panel} aria-labelledby="export-title">
+        <section className={styles.panel} aria-labelledby="export-title" data-tour="export-panel">
           <h2 id="export-title">Export files</h2>
           <fieldset className={styles.fields} disabled={working}>
             <legend className={styles.legend}>What to export</legend>

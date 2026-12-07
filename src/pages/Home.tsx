@@ -4,6 +4,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { PageShell } from "../components/PageShell";
 import { SAMPLE_DESCRIPTION, SAMPLE_NAME, sampleTable } from "../demo/sample";
 import { ImportDialog } from "../components/ImportDialog";
+import { useTour } from "../tour/TourProvider";
 import { useWorkspace } from "../state/workspace";
 import type { ImportOptions, Table } from "../engine/types";
 import styles from "./Home.module.css";
@@ -18,6 +19,7 @@ export function Home() {
   const { dataset, entries, openDataset, notify } = useWorkspace();
   const [pending, setPending] = useState<null | { what: string; run: () => void }>(null);
   const navigate = useNavigate();
+  const tour = useTour();
 
   // Opening something new replaces the current dataset, so ask first when there are cleaning steps.
   const guard = (what: string, run: () => void) => {
@@ -34,6 +36,8 @@ export function Home() {
     setError(null);
     guard(f.name, () => setFile(f));
   };
+
+  const playDemo = () => guard("the guided demo", tour.start);
 
   const openDemo = () =>
     guard(SAMPLE_NAME, () => {
@@ -87,19 +91,24 @@ export function Home() {
           <p className={styles.muted}>No recent datasets. Import a CSV to begin.</p>
         </div>
       </div>
-      <div className={styles.demo}>
+      <div className={styles.demo} data-tour="demo-card">
         <div>
           <h2>Explore CSV Clinic</h2>
           <p className={styles.muted}>
             {SAMPLE_DESCRIPTION}
           </p>
           <p className={styles.muted}>
-            Try the Data Profile, fix problems in Cleaning Studio, undo in History, then validate and export a cleaned sample.
+            Play the guided demo to watch the whole flow run on the real app, or open the demo and try it yourself.
           </p>
         </div>
-        <button type="button" className="btn primary" onClick={openDemo}>
-          Open demo
-        </button>
+        <div className={styles.demoActions}>
+          <button type="button" className="btn primary" onClick={playDemo}>
+            Play guided demo
+          </button>
+          <button type="button" className="btn" onClick={openDemo}>
+            Open demo
+          </button>
+        </div>
       </div>
       {pending && (
         <ConfirmDialog

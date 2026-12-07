@@ -15,20 +15,26 @@ Built by Ali Akbar.
 
 Live demo: https://ali-akbar-019.github.io/csv-clinic/ (publish it with the GitHub Pages workflow, see below).
 
-Open the demo with the **Open demo** button on the Home page. It loads a fictional customer list with deliberate problems and
-runs the same code as a real import. It works offline and never writes to your computer.
+Two ways to use the demo, both on the Home page:
+
+- **Play guided demo** runs the whole flow for you on the real app: import, profile, preview, apply, undo, validate and
+  export. Captions explain each step. You can pause, skip ahead or stop at any time.
+- **Open demo** loads the same data so you can try everything yourself.
+
+The demo uses a fictional customer list with deliberate problems and the same code as a real import. It works offline and
+never writes to your computer.
 
 ## Screenshots
 
-| Home | Data Profile | Cleaning Studio |
+| Home | Workspace | Data Profile |
 |---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Data Profile](docs/screenshots/data-profile.png) | ![Cleaning Studio](docs/screenshots/cleaning-studio.png) |
+| ![Home](docs/screenshots/home.png) | ![Workspace](docs/screenshots/workspace.png) | ![Data Profile](docs/screenshots/data-profile.png) |
 
-| History | Export and validation |
-|---|---|
-| ![History](docs/screenshots/history.png) | ![Export](docs/screenshots/export.png) |
+| Cleaning Studio | History | Export and validation |
+|---|---|---|
+| ![Cleaning Studio](docs/screenshots/cleaning-studio.png) | ![History](docs/screenshots/history.png) | ![Export](docs/screenshots/export.png) |
 
-See [docs/screenshots/README.md](docs/screenshots/README.md) for how these images are captured.
+These images are captured automatically by playing the guided demo. See [docs/screenshots/README.md](docs/screenshots/README.md).
 
 ## What it does
 
@@ -79,6 +85,7 @@ Desktop installers are not published yet. Wrapping the app with Tauri is describ
 | `npm test` | Run the unit and component tests |
 | `npm run e2e` | Run the browser test that walks through the demo (needs `npx playwright install chromium` once) |
 | `npm run typecheck` | Type check only |
+| `npm run screenshots` | Play the guided demo in a browser and save the README screenshots to `docs/screenshots` |
 | `npm run sample` | Regenerate `sample-data/sample_customer_records.csv` |
 | `npm run bench` | Time the engine on 10 thousand to 500 thousand rows |
 

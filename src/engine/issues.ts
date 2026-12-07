@@ -175,7 +175,7 @@ export function detectIssues(table: Table, profile: DatasetProfile, onStep?: Iss
           if (to === undefined || raw === to) continue;
           mapping[raw] = to;
           cells += freq.get(raw) ?? 0;
-          if (examples.length < 3) examples.push(`"${short(raw.trim())}" to "${short(to)}"`);
+          if (examples.length < 3) examples.push(`"${short(raw)}" to "${short(to)}"`);
         }
         const sampleRows: number[] = [];
         rows.forEach((r, ri) => { if (sampleRows.length < 8 && r[col] in mapping) sampleRows.push(ri); });

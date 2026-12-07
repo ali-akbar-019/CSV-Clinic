@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from "react-router-dom";
 import { DemoBanner } from "./components/DemoBanner";
 import { Sidebar } from "./components/Sidebar";
 import { WorkspaceProvider, useWorkspace } from "./state/workspace";
+import { TourProvider, useTour } from "./tour/TourProvider";
 import { Home } from "./pages/Home";
 import { Workspace } from "./pages/Workspace";
 import { DataProfile } from "./pages/DataProfile";
@@ -13,7 +14,9 @@ import styles from "./App.module.css";
 
 function Toast() {
   const { toast } = useWorkspace();
-  if (!toast) return null;
+  const { panelOn } = useTour();
+  // The demo caption uses the same corner, so messages wait until it is closed.
+  if (!toast || panelOn) return null;
   return (
     <div className={styles.toast} role="status">
       <span>{toast.message}</span>
@@ -49,29 +52,38 @@ function Shortcuts() {
   return null;
 }
 
+function Shell() {
+  const { panelOn } = useTour();
+  return (
+    <div className={styles.app}>
+      <Sidebar />
+      <main className={`${styles.main} ${panelOn ? "tour-padding" : ""}`}>
+        <DemoBanner />
+        <div className={styles.content}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/workspace" element={<Workspace />} />
+            <Route path="/profile" element={<DataProfile />} />
+            <Route path="/studio" element={<CleaningStudio />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/export" element={<Export />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </div>
+      </main>
+      <Toast />
+      <Shortcuts />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <WorkspaceProvider>
       <HashRouter>
-        <div className={styles.app}>
-          <Sidebar />
-          <main className={styles.main}>
-            <DemoBanner />
-            <div className={styles.content}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/workspace" element={<Workspace />} />
-              <Route path="/profile" element={<DataProfile />} />
-              <Route path="/studio" element={<CleaningStudio />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/export" element={<Export />} />
-              <Route path="*" element={<Home />} />
-            </Routes>
-            </div>
-          </main>
-          <Toast />
-          <Shortcuts />
-        </div>
+        <TourProvider>
+          <Shell />
+        </TourProvider>
       </HashRouter>
     </WorkspaceProvider>
   );
